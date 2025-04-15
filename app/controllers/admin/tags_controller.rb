@@ -25,6 +25,7 @@ class Admin::TagsController < ApplicationController
 
   def edit
     authorize(@tag)
+    breadcrumb :edit_admin_tag, @tag
   end
 
   def update
