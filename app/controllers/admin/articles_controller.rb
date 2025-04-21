@@ -35,6 +35,13 @@ class Admin::ArticlesController < ApplicationController
     authorize(@article)
 
     if @article.update(article_params)
+      if params[:commit] == '更新する'
+        if (@article.published? || @article.publish_wait?) && @article.published_at.future?
+          @article.update(state: 'publish_wait')
+        elsif (@article.published? || @article.publish_wait?) && @article.published_at.past?
+          @article.update(state: 'published')
+        end
+      end
       flash[:notice] = '更新しました'
       redirect_to edit_admin_article_path(@article.uuid)
     else
