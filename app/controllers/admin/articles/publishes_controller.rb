@@ -5,13 +5,13 @@ class Admin::Articles::PublishesController < ApplicationController
 
   def update
     @article.published_at = Time.current unless @article.published_at?
+    is_future = @article.published_at.future?
+    is_past = @article.published_at.past?
 
-    if @article.published_at.future?
+    if is_future
       @article.state = 'publish_wait'
-      flash.now[:notice] = '公開待ちにしました'
-    elsif @article.published_at.past?
+    elsif is_past
       @article.state = 'published'
-      flash.now[:notice] = '公開しました'
     end
 
     if @article.valid?
@@ -19,7 +19,11 @@ class Admin::Articles::PublishesController < ApplicationController
         @article.body = @article.build_body(self)
         @article.save!
       end
-
+      flash[:notice] = case @article.state
+      when 'publish_wait' then '公開待ちにしました'
+      when 'published' then '公開しました'
+      end
+      
       redirect_to edit_admin_article_path(@article.uuid)
     else
       flash.now[:alert] = 'エラーがあります。確認してください。'
