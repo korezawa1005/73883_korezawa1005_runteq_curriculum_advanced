@@ -5,27 +5,14 @@ class Admin::Articles::PublishesController < ApplicationController
 
   def update
     @article.published_at = Time.current unless @article.published_at?
-    is_future = @article.published_at.future?
-    is_past = @article.published_at.past?
-
-    if is_future
-      @article.state = 'publish_wait'
-    elsif is_past
-      @article.state = 'published'
-    end
+    set_state
 
     if @article.valid?
       Article.transaction do
         @article.body = @article.build_body(self)
         @article.save!
       end
-      flash[:notice] =
-        case @article.state
-        when 'publish_wait'
-          '公開待ちにしました'
-        when 'published'
-          '公開しました'
-        end
+      set_flash_message
 
       redirect_to edit_admin_article_path(@article.uuid)
     else
@@ -40,5 +27,22 @@ class Admin::Articles::PublishesController < ApplicationController
 
   def set_article
     @article = Article.find_by!(uuid: params[:article_uuid])
+  end
+
+  def set_state
+    if @article.published_at.future?
+      @article.state = 'publish_wait'
+    elsif @article.published_at.past?
+      @article.state = 'published'
+    end
+  end
+
+  def set_flash_message
+    flash[:notice] = case @article.state
+                         when 'publish_wait'
+                           '公開待ちにしました'
+                         when 'published'
+                           '公開しました'
+                         end
   end
 end

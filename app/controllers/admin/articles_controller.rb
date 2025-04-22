@@ -35,13 +35,7 @@ class Admin::ArticlesController < ApplicationController
     authorize(@article)
 
     if @article.update(article_params)
-      if params[:commit] == '更新する'
-        if (@article.published? || @article.publish_wait?) && @article.published_at.future?
-          @article.update(state: 'publish_wait')
-        elsif (@article.published? || @article.publish_wait?) && @article.published_at.past?
-          @article.update(state: 'published')
-        end
-      end
+      adjust_state_by_publish_time
       flash[:notice] = '更新しました'
       redirect_to edit_admin_article_path(@article.uuid)
     else
@@ -71,5 +65,14 @@ class Admin::ArticlesController < ApplicationController
 
   def set_article
     @article = Article.find_by!(uuid: params[:uuid])
+  end
+
+  def adjust_state_by_publish_time
+    if (@article.published? || @article.publish_wait?) && @article.published_at.future?
+      @article.update(state: 'publish_wait')
+    else
+      (@article.published? || @article.publish_wait?) && @article.published_at.past?
+      @article.update(state: 'published')
+    end
   end
 end
