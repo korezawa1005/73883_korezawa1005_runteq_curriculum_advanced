@@ -19,11 +19,14 @@ class Admin::Articles::PublishesController < ApplicationController
         @article.body = @article.build_body(self)
         @article.save!
       end
-      flash[:notice] = case @article.state
-      when 'publish_wait' then '公開待ちにしました'
-      when 'published' then '公開しました'
-      end
-      
+      flash[:notice] =
+        case @article.state
+        when 'publish_wait'
+          '公開待ちにしました'
+        when 'published'
+          '公開しました'
+        end
+
       redirect_to edit_admin_article_path(@article.uuid)
     else
       flash.now[:alert] = 'エラーがあります。確認してください。'
