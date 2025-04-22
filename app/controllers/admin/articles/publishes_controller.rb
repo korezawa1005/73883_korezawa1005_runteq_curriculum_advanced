@@ -12,9 +12,7 @@ class Admin::Articles::PublishesController < ApplicationController
         @article.body = @article.build_body(self)
         @article.save!
       end
-      set_flash_message
-
-      redirect_to edit_admin_article_path(@article.uuid)
+      redirect_to edit_admin_article_path(@article.uuid), notice: set_flash_message
     else
       flash.now[:alert] = 'エラーがあります。確認してください。'
 
@@ -38,11 +36,11 @@ class Admin::Articles::PublishesController < ApplicationController
   end
 
   def set_flash_message
-    flash[:notice] = case @article.state
-                         when 'publish_wait'
-                           '公開待ちにしました'
-                         when 'published'
-                           '公開しました'
-                         end
+    case @article.state
+    when 'publish_wait'
+      '公開待ちにしました'
+    when 'published'
+      '公開しました'
+    end
   end
 end
