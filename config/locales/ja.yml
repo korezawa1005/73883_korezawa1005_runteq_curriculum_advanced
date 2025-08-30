@@ -21,3 +21,15 @@
 
 ja:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      article:
+        eyecatch_align: アイキャッチ位置
+        eyecatch_width: アイキャッチ幅
+        eye_catch: アイキャッチ画像
+  enums:
+    article:
+      eyecatch_align:
+        left: 左寄せ
+        center: 中央
+        right: 右寄せ
