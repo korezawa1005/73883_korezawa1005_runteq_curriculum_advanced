@@ -1,7 +1,6 @@
 .box-body
-  - if embed.youtube?
     - if embed.identifier?
-      = render 'shared/embed_youtube', embed: embed, width: 560, height: 315
+      = render "shared/embed_#{embed.embed_type}", embed: embed, width: 560, height: 315
 
 .box-footer
   .pull-right
